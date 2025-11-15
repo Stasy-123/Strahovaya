@@ -36,7 +36,7 @@ namespace Strahovaya
         public event PropertyChangedEventHandler PropertyChanged;
         private void OnPropertyChanged([CallerMemberName] string prop = null) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(prop));
 
-        // Чтобы дизайнер открывался без параметров
+       
         private readonly AuthenticatedUser _user;
         public EmployeeWindow() : this(null) { }
 
@@ -48,8 +48,7 @@ namespace Strahovaya
             WindowState = WindowState.Maximized;
 
             GridClients.SelectionChanged += GridClients_SelectionChanged;
-            // Вкладка тарифов теперь карточками — GridTariffs больше не используется
-            // GridTariffs.SelectionChanged += GridTariffs_SelectionChanged;
+           
 
             DataContext = this;
 
