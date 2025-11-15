@@ -1,0 +1,378 @@
+﻿<Window x:Class="Strahovaya.AdminWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" 
+        xmlns:local="clr-namespace:Strahovaya"
+        Title="Панель администратора — ИСС" Width="1250" Height="750"
+        WindowStartupLocation="CenterScreen" Background="#EDF1F5"
+        WindowState="Maximized">
+    <Window.Resources>
+        <!-- Цвета -->
+        <SolidColorBrush x:Key="AccentBrush" Color="#2E5AAC"/>
+        <SolidColorBrush x:Key="AccentBrushHover" Color="#355FAD"/>
+        <SolidColorBrush x:Key="SidebarBg" Color="#1F2B50"/>
+        <SolidColorBrush x:Key="SidebarItemHover" Color="#243B72"/>
+        <SolidColorBrush x:Key="SidebarItemSelected" Color="#2B4C94"/>
+        <SolidColorBrush x:Key="HeaderBrush" Color="White"/>
+        <SolidColorBrush x:Key="CardBrush" Color="White"/>
+
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+        <local:ImagePathConverter x:Key="ImagePathConverter"/>
+
+        <!-- Кнопка -->
+        <Style x:Key="PrimaryButton" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="Margin" Value="8,0,0,0"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border CornerRadius="8" Background="{TemplateBinding Background}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="12,4"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="{StaticResource AccentBrushHover}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.6"/>
+                                <Setter Property="Cursor" Value="Arrow"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Радио для левого меню (с иконками MDL2 через Tag) -->
+        <Style x:Key="NavRadioLeft" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Height" Value="44"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="6"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Акцентная полоса -->
+                            <Border x:Name="AccentBar" Background="{StaticResource AccentBrush}" Visibility="Collapsed" CornerRadius="3,0,0,3"/>
+
+                            <!-- Кнопка -->
+                            <Border x:Name="Bd" Grid.Column="1" Background="Transparent" CornerRadius="8" Margin="8,4,8,4">
+                                <Grid Margin="10,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="28"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <!-- Иконка -->
+                                    <TextBlock Text="{TemplateBinding Tag}" Grid.Column="0" VerticalAlignment="Center"
+                                           FontFamily="Segoe MDL2 Assets" FontSize="16" Opacity="0.9"/>
+                                    <!-- Текст -->
+                                    <ContentPresenter Grid.Column="1" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                </Grid>
+                            </Border>
+                        </Grid>
+
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource SidebarItemHover}"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource SidebarItemSelected}"/>
+                                <Setter TargetName="AccentBar" Property="Visibility" Value="Visible"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Карточка с лёгкой тенью -->
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource CardBrush}"/>
+            <Setter Property="Padding" Value="14"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Margin" Value="12"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect BlurRadius="12" ShadowDepth="2" Opacity="0.16"/>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Базовые улучшения DataGrid -->
+        <Style TargetType="DataGrid">
+            <Setter Property="AlternatingRowBackground" Value="#F5F7FC"/>
+            <Setter Property="GridLinesVisibility" Value="None"/>
+            <Setter Property="HeadersVisibility" Value="All"/>
+            <Setter Property="RowBackground" Value="White"/>
+            <Setter Property="RowHeight" Value="36"/>
+            <Setter Property="ColumnHeaderHeight" Value="38"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Margin" Value="0"/>
+        </Style>
+    </Window.Resources>
+
+    <!-- Макет с левым меню -->
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="260"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Левое меню -->
+        <Border Background="{StaticResource SidebarBg}">
+            <DockPanel LastChildFill="True">
+                <!-- Верхняя часть: бренд -->
+                <StackPanel DockPanel.Dock="Top" Margin="14,14,14,8">
+                    <TextBlock Text="ИСС • Страхование" Foreground="White" FontWeight="Bold" FontSize="16" />
+                    <TextBlock Text="Панель администратора" Foreground="#BFD0FF" FontSize="12" Margin="0,4,0,0"/>
+                    <Separator Margin="0,12,0,6" Background="#2B3F7F" />
+                </StackPanel>
+
+                <!-- Навигация -->
+                <StackPanel Margin="0,6,0,6">
+                    <!-- Tag = MDL2 glyph -->
+                    <RadioButton x:Name="RbEmployees" Content="Сотрудники" GroupName="nav" IsChecked="True"
+                             Tag="&#xE77B;" Style="{StaticResource NavRadioLeft}"/>
+                    <RadioButton x:Name="RbClients" Content="Клиенты" GroupName="nav"
+                             Tag="&#xE716;" Style="{StaticResource NavRadioLeft}"/>
+                    <RadioButton x:Name="RbContracts" Content="Договоры" GroupName="nav"
+                             Tag="&#xE8A5;" Style="{StaticResource NavRadioLeft}"/>
+                    <RadioButton x:Name="RbTariffs" Content="Тарифы" GroupName="nav"
+                             Tag="&#xE9D2;" Style="{StaticResource NavRadioLeft}"/>
+                </StackPanel>
+
+                <!-- Низ меню (подпись / версия, опционально) -->
+                <StackPanel DockPanel.Dock="Bottom" Margin="14" Opacity="0.8">
+                    <Separator Margin="0,0,0,8" Background="#2B3F7F" />
+                    <TextBlock Text="v1.0" Foreground="#A9B7E7" FontSize="12"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Правая часть: шапка + контент -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="64"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Шапка -->
+            <Border Background="{StaticResource HeaderBrush}" Grid.Row="0">
+                <Grid Margin="16,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Text="{Binding RelativeSource={RelativeSource AncestorType=Window}, Path=Title}"
+                           VerticalAlignment="Center" FontSize="18" FontWeight="Bold" Foreground="#2E3A59"/>
+
+                    <Button Grid.Column="1" Content="Выйти" Style="{StaticResource PrimaryButton}" Click="Logout_Click"
+                        VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
+
+            <!-- Контент -->
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="8,8,12,12">
+
+                    <!-- ===== Сотрудники ===== -->
+                    <Grid Visibility="{Binding IsChecked, ElementName=RbEmployees, Converter={StaticResource BoolToVis}}">
+                        <Border Style="{StaticResource Card}">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <!-- диаграмма -->
+                                </Grid.RowDefinitions>
+
+                                <StackPanel Orientation="Horizontal" Grid.Row="0" Margin="0,0,0,12">
+                                    <TextBox x:Name="TbEmpSearch" Width="320" Height="34" Padding="10" Margin="0,0,8,0" />
+                                    <Button Content="Найти" Style="{StaticResource PrimaryButton}" Click="SearchEmployees_Click"/>
+                                    <Button Content="Сбросить" Style="{StaticResource PrimaryButton}" Click="ResetEmployees_Click"/>
+                                    <Button Content="Добавить" Style="{StaticResource PrimaryButton}" Click="AddEmployee_Click"/>
+                                    <Button Content="Удалить" Style="{StaticResource PrimaryButton}" Background="#DC5A5A" Click="DeleteEmployee_Click"/>
+                                    <Button Content="Сохранить" Style="{StaticResource PrimaryButton}" Click="SaveEmployees_Click"/>
+                                </StackPanel>
+
+                                <DataGrid x:Name="GridEmployees" Grid.Row="1" AutoGenerateColumns="False"
+                      CanUserAddRows="True" CanUserDeleteRows="True">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="ID" Binding="{Binding id}" IsReadOnly="True" Width="60"/>
+                                        <DataGridTextColumn Header="Фамилия" Binding="{Binding familia}" Width="*"/>
+                                        <DataGridTextColumn Header="Имя" Binding="{Binding name}" Width="*"/>
+                                        <DataGridTextColumn Header="Отчество" Binding="{Binding otchestvo}" Width="*"/>
+                                        <DataGridTextColumn Header="Телефон" Binding="{Binding telefone}" Width="130"/>
+                                        <DataGridTextColumn Header="Адрес" Binding="{Binding adress}" Width="200"/>
+                                        <DataGridTextColumn Header="Логин" Binding="{Binding login}" Width="120"/>
+                                        <DataGridComboBoxColumn x:Name="ColRole" Header="Роль"
+                                            SelectedValueBinding="{Binding rol, Mode=TwoWay}"
+                                            SelectedValuePath="id" DisplayMemberPath="name" Width="150"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+
+                                <!-- Диаграмма по сотрудникам -->
+                                <Border Grid.Row="2" Style="{StaticResource Card}">
+                                    <Grid>
+                                        <!-- Добавили строки: 0 — заголовок, 1 — диаграмма+легенда -->
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="*"/>
+                                        </Grid.RowDefinitions>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="380"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <!-- Заголовок в 0-й строке -->
+                                        <StackPanel Grid.Row="0" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0,0,0,8">
+                                            <TextBlock Text="Диаграмма: договоры по сотрудникам" FontWeight="Bold"/>
+                                        </StackPanel>
+
+                                        <!-- Диаграмма и легенда во 2-й строке -->
+                                        <Canvas x:Name="CvEmpPie" Grid.Row="1" Grid.Column="0"
+                Width="360" Height="220"
+                Margin="0,8,12,0" Background="Transparent"/>
+                                        <ItemsControl x:Name="IcEmpLegend" Grid.Row="1" Grid.Column="1" Margin="0,8,0,0">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <StackPanel Orientation="Horizontal" Margin="0,2">
+                                                        <Rectangle Width="12" Height="12" Fill="{Binding Brush}" Margin="0,0,8,0"/>
+                                                        <TextBlock Text="{Binding Text}"/>
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </Grid>
+                                </Border>
+                            </Grid>
+                        </Border>
+                    </Grid>
+
+                    <!-- ===== Клиенты ===== -->
+                    <Grid Visibility="{Binding IsChecked, ElementName=RbClients, Converter={StaticResource BoolToVis}}">
+                        <Border Style="{StaticResource Card}">
+                            <Grid>
+                                <TextBlock Text="Клиенты" FontWeight="Bold" Margin="0,0,0,8" FontSize="16"/>
+                                <DataGrid x:Name="GridClients" AutoGenerateColumns="True" IsReadOnly="True" Margin="0,28,0,0"/>
+                            </Grid>
+                        </Border>
+                    </Grid>
+
+                    <!-- ===== Договоры ===== -->
+                    <Grid Visibility="{Binding IsChecked, ElementName=RbContracts, Converter={StaticResource BoolToVis}}">
+                        <Border Style="{StaticResource Card}">
+                            <Grid>
+                                <TextBlock Text="Договоры" FontWeight="Bold" Margin="0,0,0,8" FontSize="16"/>
+                                <DataGrid x:Name="GridContracts" AutoGenerateColumns="True" IsReadOnly="True" Margin="0,28,0,0"/>
+                            </Grid>
+                        </Border>
+                    </Grid>
+
+                    <!-- ===== Тарифы ===== -->
+                    <Grid Visibility="{Binding IsChecked, ElementName=RbTariffs, Converter={StaticResource BoolToVis}}">
+                        <Border Style="{StaticResource Card}">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <!-- диаграмма -->
+                                </Grid.RowDefinitions>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                    <Button Content="Добавить" Style="{StaticResource PrimaryButton}" Click="AddTariff_Click"/>
+                                    <Button Content="Удалить" Style="{StaticResource PrimaryButton}" Background="#DC5A5A" Click="DeleteTariff_Click"/>
+                                    <Button Content="Сохранить" Style="{StaticResource PrimaryButton}" Click="SaveTariffs_Click"/>
+                                </StackPanel>
+
+                                <DataGrid x:Name="GridTariffs" Grid.Row="1" AutoGenerateColumns="False"
+                      CanUserAddRows="True" CanUserDeleteRows="True">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="ID" Binding="{Binding id}" IsReadOnly="True" Width="60"/>
+                                        <DataGridComboBoxColumn x:Name="ColProduct" Header="Продукт"
+                                            SelectedValueBinding="{Binding product, Mode=TwoWay}"
+                                            SelectedValuePath="id" DisplayMemberPath="name" Width="200"/>
+                                        <DataGridTextColumn Header="Дата начала" Binding="{Binding data_nachala}" Width="140"/>
+                                        <DataGridTextColumn Header="Дата окончания" Binding="{Binding data_okonchaniya}" Width="150"/>
+                                        <DataGridTextColumn Header="Базовая ставка" Binding="{Binding bazovaya_stavka}" Width="130"/>
+                                        <DataGridTemplateColumn Header="Изображение" Width="160">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <Image Source="{Binding image, Converter={StaticResource ImagePathConverter}}"
+                                       Width="110" Height="66" Stretch="UniformToFill"/>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                            <DataGridTemplateColumn.CellEditingTemplate>
+                                                <DataTemplate>
+                                                    <Border BorderBrush="#ccc" BorderThickness="1" Background="#FAFAFA"
+                                        AllowDrop="True" Padding="8"
+                                        Drop="ImageCell_Drop" MouseDown="ImageCell_MouseDown">
+                                                        <TextBlock Text="{Binding image}" HorizontalAlignment="Center"
+                                               VerticalAlignment="Center" Foreground="#777"/>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellEditingTemplate>
+                                        </DataGridTemplateColumn>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+
+                                <!-- Диаграмма по тарифам -->
+                                <Border Grid.Row="2" Style="{StaticResource Card}">
+                                    <Grid>
+                                        <!-- Строки для разделения заголовка и содержимого -->
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="*"/>
+                                        </Grid.RowDefinitions>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="380"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <!-- Заголовок -->
+                                        <StackPanel Grid.Row="0" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0,0,0,8">
+                                            <TextBlock Text="Диаграмма: договоры по тарифам" FontWeight="Bold"/>
+                                        </StackPanel>
+
+                                        <!-- Диаграмма и легенда -->
+                                        <Canvas x:Name="CvTariffPie" Grid.Row="1" Grid.Column="0"
+                Width="360" Height="220"
+                Margin="0,8,12,0" Background="Transparent"/>
+                                        <ItemsControl x:Name="IcTariffLegend" Grid.Row="1" Grid.Column="1" Margin="0,8,0,0">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <StackPanel Orientation="Horizontal" Margin="0,2">
+                                                        <Rectangle Width="12" Height="12" Fill="{Binding Brush}" Margin="0,0,8,0"/>
+                                                        <TextBlock Text="{Binding Text}"/>
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </Grid>
+                                </Border>
+                            </Grid>
+                        </Border>
+                    </Grid>
+
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</Window>

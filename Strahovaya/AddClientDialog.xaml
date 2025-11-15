@@ -1,0 +1,183 @@
+﻿<Window x:Class="Strahovaya.AddClientDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:sys="clr-namespace:System;assembly=mscorlib"
+        Title="Новый клиент"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        Background="#F4F6F8"
+        SizeToContent="WidthAndHeight"
+        MinWidth="560">
+
+    <Window.Resources>
+        <SolidColorBrush x:Key="AccentBrush" Color="#2E5AAC"/>
+        <SolidColorBrush x:Key="AccentBrushHover" Color="#355FAD"/>
+        <SolidColorBrush x:Key="LabelBrush" Color="#6B778C"/>
+
+        <Style TargetType="TextBox">
+            <Setter Property="Margin" Value="0,6,0,12"/>
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="Padding" Value="10,4"/>
+        </Style>
+        <Style TargetType="DatePicker">
+            <Setter Property="Margin" Value="0,6,0,12"/>
+            <Setter Property="Height" Value="34"/>
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="0,8,0,0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="6">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="12,0"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="{StaticResource AccentBrushHover}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Background" Value="#9FB3DA"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SectionHeader" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,0,0,12"/>
+        </Style>
+
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource LabelBrush}"/>
+            <Setter Property="Margin" Value="0,6,0,2"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Border Padding="22" CornerRadius="10" Background="White"
+                VerticalAlignment="Center" HorizontalAlignment="Center"
+                Width="620">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="8"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="12"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Заголовок -->
+                <StackPanel Grid.Row="0">
+                    <TextBlock Text="Новый клиент" Style="{StaticResource SectionHeader}"/>
+                    <TextBlock Text="Заполните информацию о клиенте"
+                               Foreground="{StaticResource LabelBrush}" />
+                </StackPanel>
+
+                <Separator Grid.Row="1" Margin="0,4,0,8"/>
+
+                <!-- Контент -->
+                <Grid Grid.Row="2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="220"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <!-- Фамилия -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Имя -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Отчество -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Дата рождения -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Телефон -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- ИНН -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- СНИЛС -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Серия паспорта -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Номер паспорта -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Адрес -->
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Фамилия" Style="{StaticResource FieldLabel}"/>
+                    <TextBox x:Name="TbFamilia" Grid.Row="0" Grid.Column="1"
+                             PreviewTextInput="Name_PreviewTextInput"
+                             DataObject.Pasting="Name_Pasting"
+                             MaxLength="50"/>
+
+                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Имя" Style="{StaticResource FieldLabel}"/>
+                    <TextBox x:Name="TbName" Grid.Row="1" Grid.Column="1"
+                             PreviewTextInput="Name_PreviewTextInput"
+                             DataObject.Pasting="Name_Pasting"
+                             MaxLength="50"/>
+
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Отчество (необязательно)" Style="{StaticResource FieldLabel}"/>
+                    <TextBox x:Name="TbOtch" Grid.Row="2" Grid.Column="1"
+                             PreviewTextInput="Name_PreviewTextInput"
+                             DataObject.Pasting="Name_Pasting"
+                             MaxLength="50"/>
+
+                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Дата рождения" Style="{StaticResource FieldLabel}"/>
+                    <DatePicker x:Name="DpBirth" Grid.Row="3" Grid.Column="1"
+                                SelectedDateFormat="Short"
+                                DisplayDateEnd="{x:Static sys:DateTime.Today}"/>
+
+                    <TextBlock Grid.Row="4" Grid.Column="0" Text="Телефон" Style="{StaticResource FieldLabel}"/>
+                    <TextBox x:Name="TbPhone" Grid.Row="4" Grid.Column="1"
+                             PreviewTextInput="Phone_PreviewTextInput"
+                             DataObject.Pasting="Phone_Pasting"
+                             MaxLength="18"/>
+
+                    <TextBlock Grid.Row="5" Grid.Column="0" Text="ИНН" Style="{StaticResource FieldLabel}"/>
+                    <TextBox x:Name="TbInn" Grid.Row="5" Grid.Column="1"
+                             PreviewTextInput="Digits_PreviewTextInput"
+                             DataObject.Pasting="Digits_Pasting"
+                             MaxLength="12"/>
+
+                    <TextBlock Grid.Row="6" Grid.Column="0" Text="СНИЛС" Style="{StaticResource FieldLabel}"/>
+                    <TextBox x:Name="TbSnils" Grid.Row="6" Grid.Column="1"
+                             PreviewTextInput="Digits_PreviewTextInput"
+                             DataObject.Pasting="Digits_Pasting"
+                             MaxLength="11"/>
+
+                    <TextBlock Grid.Row="7" Grid.Column="0" Text="Серия паспорта" Style="{StaticResource FieldLabel}"/>
+                    <TextBox x:Name="TbPassSer" Grid.Row="7" Grid.Column="1"
+                             PreviewTextInput="Digits_PreviewTextInput"
+                             DataObject.Pasting="Digits_Pasting"
+                             MaxLength="4"/>
+
+                    <TextBlock Grid.Row="8" Grid.Column="0" Text="Номер паспорта" Style="{StaticResource FieldLabel}"/>
+                    <TextBox x:Name="TbPassNum" Grid.Row="8" Grid.Column="1"
+                             PreviewTextInput="Digits_PreviewTextInput"
+                             DataObject.Pasting="Digits_Pasting"
+                             MaxLength="6"/>
+
+                    <TextBlock Grid.Row="9" Grid.Column="0" Text="Адрес" Style="{StaticResource FieldLabel}"/>
+                    <TextBox x:Name="TbAddr" Grid.Row="9" Grid.Column="1" Height="70"
+                             AcceptsReturn="True" TextWrapping="Wrap" MaxLength="255"/>
+                </Grid>
+
+                <!-- Кнопки -->
+                <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="ОК" Width="120" Margin="0,0,8,0" IsDefault="True" Click="Ok_Click"/>
+                    <Button Content="Отмена" Width="120" IsCancel="True" Margin="0,0,8,0"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

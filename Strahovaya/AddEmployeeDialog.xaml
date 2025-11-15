@@ -1,0 +1,145 @@
+﻿<Window x:Class="Strahovaya.AddEmployeeDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Новый сотрудник"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        SizeToContent="WidthAndHeight"
+        Background="#EDF1F5"
+        MinWidth="620">
+
+    <Window.Resources>
+        <SolidColorBrush x:Key="AccentBrush" Color="#2E5AAC"/>
+        <SolidColorBrush x:Key="AccentBrushHover" Color="#355FAD"/>
+        <SolidColorBrush x:Key="LabelBrush" Color="#6B778C"/>
+
+        <Style TargetType="TextBox">
+            <Setter Property="Margin" Value="0,6,0,12"/>
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="Padding" Value="10,4"/>
+        </Style>
+        <Style TargetType="PasswordBox">
+            <Setter Property="Margin" Value="0,6,0,12"/>
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="Padding" Value="10,4"/>
+        </Style>
+
+        <Style x:Key="PrimaryButton" TargetType="Button">
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="0,8,0,0"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border CornerRadius="8" Background="{TemplateBinding Background}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="12,0"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="{StaticResource AccentBrushHover}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.6"/>
+                                <Setter Property="Cursor" Value="Arrow"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource LabelBrush}"/>
+            <Setter Property="Margin" Value="0,6,0,2"/>
+        </Style>
+
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Padding" Value="16"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Margin" Value="0"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect BlurRadius="12" ShadowDepth="2" Opacity="0.16"/>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="8"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="12"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Заголовок -->
+        <StackPanel Grid.Row="0">
+            <TextBlock Text="Добавление сотрудника" FontSize="16" FontWeight="SemiBold"/>
+            <TextBlock Text="Заполните поля. Логин проверяется на уникальность" Foreground="{StaticResource LabelBrush}"/>
+        </StackPanel>
+
+        <!-- Карточка -->
+        <Border Grid.Row="2" Style="{StaticResource Card}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="200"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <!-- Фамилия -->
+                    <RowDefinition Height="Auto"/>
+                    <!-- Имя -->
+                    <RowDefinition Height="Auto"/>
+                    <!-- Отчество -->
+                    <RowDefinition Height="Auto"/>
+                    <!-- Телефон -->
+                    <RowDefinition Height="Auto"/>
+                    <!-- Адрес -->
+                    <RowDefinition Height="Auto"/>
+                    <!-- Логин -->
+                    <RowDefinition Height="Auto"/>
+                    <!-- Пароль -->
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="Фамилия" Style="{StaticResource FieldLabel}"/>
+                <TextBox x:Name="TbFamilia" Grid.Row="0" Grid.Column="1"/>
+
+                <TextBlock Grid.Row="1" Grid.Column="0" Text="Имя" Style="{StaticResource FieldLabel}"/>
+                <TextBox x:Name="TbName" Grid.Row="1" Grid.Column="1"/>
+
+                <TextBlock Grid.Row="2" Grid.Column="0" Text="Отчество" Style="{StaticResource FieldLabel}"/>
+                <TextBox x:Name="TbOtch" Grid.Row="2" Grid.Column="1"/>
+
+                <TextBlock Grid.Row="3" Grid.Column="0" Text="Телефон (+7XXXXXXXXXX)" Style="{StaticResource FieldLabel}"/>
+                <TextBox x:Name="TbPhone" Grid.Row="3" Grid.Column="1"/>
+
+                <TextBlock Grid.Row="4" Grid.Column="0" Text="Адрес" Style="{StaticResource FieldLabel}"/>
+                <StackPanel Grid.Row="4" Grid.Column="1" Orientation="Horizontal">
+                    <TextBox x:Name="TbAddress" Width="380" Margin="0,6,8,12"/>
+                    <Button Content="Выбрать на карте" Width="170" Style="{StaticResource PrimaryButton}" Click="PickAddress_Click"/>
+                </StackPanel>
+
+                <TextBlock Grid.Row="5" Grid.Column="0" Text="Логин" Style="{StaticResource FieldLabel}"/>
+                <TextBox x:Name="TbLogin" Grid.Row="5" Grid.Column="1"/>
+
+                <TextBlock Grid.Row="6" Grid.Column="0" Text="Пароль" Style="{StaticResource FieldLabel}"/>
+                <PasswordBox x:Name="TbPassword" Grid.Row="6" Grid.Column="1"/>
+            </Grid>
+        </Border>
+
+        <!-- Кнопки -->
+        <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="OK" Width="140" Margin="0,0,8,0" IsDefault="True" Click="Ok_Click" Style="{StaticResource PrimaryButton}"/>
+            <Button Content="Отмена" Width="140" IsCancel="True" Style="{StaticResource PrimaryButton}" Background="#9FB3DA"/>
+        </StackPanel>
+    </Grid>
+</Window>

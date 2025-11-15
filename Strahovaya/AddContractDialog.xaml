@@ -1,0 +1,243 @@
+﻿<Window x:Class="Strahovaya.AddContractDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Новый договор"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        Background="#F4F6F8"
+        SizeToContent="WidthAndHeight"
+        MinWidth="620">
+
+    <Window.Resources>
+        <!-- Акцентный стиль, как в окне входа -->
+        <SolidColorBrush x:Key="AccentBrush" Color="#2E5AAC"/>
+        <SolidColorBrush x:Key="AccentBrushHover" Color="#355FAD"/>
+        <SolidColorBrush x:Key="LabelBrush" Color="#6B778C"/>
+
+        <Style TargetType="TextBox">
+            <Setter Property="Margin" Value="0,6,0,12"/>
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="Padding" Value="10,4"/>
+        </Style>
+
+        <Style TargetType="ComboBox">
+            <Setter Property="Margin" Value="0,6,0,12"/>
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="Padding" Value="8,2"/>
+        </Style>
+
+        <Style TargetType="DatePicker">
+            <Setter Property="Margin" Value="0,6,0,12"/>
+            <Setter Property="Height" Value="34"/>
+        </Style>
+
+        <Style TargetType="Button">
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="0,8,0,0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="6">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="12,0"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="{StaticResource AccentBrushHover}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Background" Value="#9FB3DA"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SectionHeader" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,0,0,12"/>
+        </Style>
+
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource LabelBrush}"/>
+            <Setter Property="Margin" Value="0,6,0,2"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Border Padding="22" CornerRadius="10" Background="White"
+                VerticalAlignment="Center" HorizontalAlignment="Center"
+                Width="640">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="8"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="12"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Заголовок -->
+                <StackPanel Grid.Row="0">
+                    <TextBlock Text="Создание договора" Style="{StaticResource SectionHeader}"/>
+                    <TextBlock Text="Заполните данные для оформления договора"
+                               Foreground="{StaticResource LabelBrush}" />
+                </StackPanel>
+
+                <Separator Grid.Row="1" Margin="0,4,0,8"/>
+
+                <!-- Контент -->
+                <Grid Grid.Row="2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="230"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <!-- Клиент -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Дата начала -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Дата окончания -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Тариф -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Базовая ставка -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Коэффициент -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Премия -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Сумма -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Объект: режим -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Существующий объект -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Новый объект (панель с x:Name=SpNewObject) -->
+                    </Grid.RowDefinitions>
+
+                    <!-- Клиент -->
+                    <!-- Клиент -->
+                    <TextBlock Text="Клиент:" VerticalAlignment="Center"/>
+                    <StackPanel Grid.Column="1">
+                        <!-- если клиент передан -->
+                        <StackPanel x:Name="PanelFixedClient" Orientation="Horizontal" Visibility="Collapsed">
+                            <TextBlock x:Name="TbClient" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        </StackPanel>
+
+                        <!-- если клиент НЕ передан: поиск + выбор -->
+                        <StackPanel x:Name="PanelPickClient" Visibility="Collapsed">
+                            <DockPanel LastChildFill="True" Margin="0,0,0,6">
+                                <TextBox x:Name="TbClientSearch" Width="240" Height="28" Margin="0,0,8,0"/>
+                                <Button Content="Найти" Width="100" Height="28" Click="ClientSearch_Click"/>
+                            </DockPanel>
+                            <ComboBox x:Name="CbClient"
+                  Height="28"
+                  DisplayMemberPath="Fio"
+                  SelectedValuePath="Id"
+                  SelectionChanged="CbClient_SelectionChanged"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Дата начала -->
+                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Дата начала" Style="{StaticResource FieldLabel}"/>
+                    <DatePicker x:Name="DpStart" Grid.Row="1" Grid.Column="1" SelectedDateFormat="Short"/>
+
+                    <!-- Дата окончания -->
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Дата окончания" Style="{StaticResource FieldLabel}"/>
+                    <DatePicker x:Name="DpEnd" Grid.Row="2" Grid.Column="1" SelectedDateFormat="Short"/>
+
+                    <!-- Тариф -->
+                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Тариф" Style="{StaticResource FieldLabel}"/>
+                    <ComboBox x:Name="CbTariff"
+                              Grid.Row="3" Grid.Column="1"
+                              SelectedValuePath="Id"
+                              SelectionChanged="CbTariff_SelectionChanged">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock>
+                                    <Run Text="{Binding Product}"/>
+                                    <Run Text=" — "/>
+                                    <Run Text="{Binding Period}"/>
+                                </TextBlock>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+
+                    <!-- Базовая ставка -->
+                    <TextBlock Grid.Row="4" Grid.Column="0" Text="Базовая ставка" Style="{StaticResource FieldLabel}"/>
+                    <Border Grid.Row="4" Grid.Column="1" Background="#F4F6F8" CornerRadius="6" Padding="10,6" Margin="0,6,0,12">
+                        <TextBlock x:Name="TbBaseRate" VerticalAlignment="Center" />
+                    </Border>
+
+                    <!-- Коэффициент -->
+                    <TextBlock Grid.Row="5" Grid.Column="0" Text="Коэффициент" Style="{StaticResource FieldLabel}"/>
+                    <ComboBox x:Name="CbCoeff"
+                              Grid.Row="5" Grid.Column="1"
+                              SelectedValuePath="Value"
+                              SelectionChanged="CbCoeff_SelectionChanged">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock>
+                                    <Run Text="{Binding Name}"/>
+                                    <Run Text=" — "/>
+                                    <Run Text="{Binding Value, StringFormat={}{0:N4}}"/>
+                                </TextBlock>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+
+                    <!-- Премия (если не нужна в формуле — оставьте для записи в БД) -->
+                    <TextBlock Grid.Row="6" Grid.Column="0" Text="Премия" Style="{StaticResource FieldLabel}"/>
+                    <TextBox x:Name="TbPremium" Grid.Row="6" Grid.Column="1" Height="34" TextChanged="TbPremium_TextChanged"/>
+
+                    <!-- Сумма (база × коэффициент) -->
+                    <TextBlock Grid.Row="7" Grid.Column="0" Text="Страховая сумма (база × коэффициент)" Style="{StaticResource FieldLabel}"/>
+                    <TextBox x:Name="TbSumIns" Grid.Row="7" Grid.Column="1" Height="34" IsReadOnly="True"/>
+
+                    <!-- Объект: режим -->
+                    <TextBlock Grid.Row="8" Grid.Column="0" Text="Объект страхования" Style="{StaticResource FieldLabel}"/>
+                    <StackPanel Grid.Row="8" Grid.Column="1" Orientation="Horizontal" Margin="0,6,0,12">
+                        <RadioButton x:Name="RbObjExisting" Content="Существующий" Margin="0,0,16,0" IsChecked="True"/>
+                        <RadioButton x:Name="RbObjNew" Content="Новый"/>
+                    </StackPanel>
+
+                    <!-- Существующий объект -->
+                    <TextBlock Grid.Row="9" Grid.Column="0" Text="Выберите объект" Style="{StaticResource FieldLabel}"/>
+                    <ComboBox x:Name="CbExistingObjects" Grid.Row="9" Grid.Column="1" SelectedValuePath="Id">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock>
+                                    <Run Text="ID "/>
+                                    <Run Text="{Binding Id}"/>
+                                    <Run Text=" — "/>
+                                    <Run Text="{Binding Title}"/>
+                                </TextBlock>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+
+                    <!-- Новый объект: ПАНЕЛЬ СО СКРЫТИЕМ -->
+                    <StackPanel x:Name="SpNewObject" Grid.Row="10" Grid.ColumnSpan="2" Orientation="Vertical" Visibility="Collapsed">
+                        <TextBlock Text="Название нового объекта" Style="{StaticResource FieldLabel}"/>
+                        <TextBox x:Name="TbObjName" Height="34"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Кнопки -->
+                <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="ОК" Width="120" Margin="0,0,8,0" IsDefault="True" Click="Ok_Click"/>
+                    <Button Content="Отмена" Width="120" IsCancel="True" Margin="0,0,8,0"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

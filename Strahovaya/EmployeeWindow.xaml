@@ -1,0 +1,645 @@
+﻿<Window x:Class="Strahovaya.EmployeeWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" 
+        Title="Рабочее место — ИСС" Width="1250" Height="750"
+        WindowStartupLocation="CenterScreen" Background="#EDF1F5"
+        WindowState="Maximized">
+
+    
+    <Window.Resources>
+        <!-- Цвета/стили как в AdminWindow -->
+        <SolidColorBrush x:Key="AccentBrush" Color="#2E5AAC"/>
+        <SolidColorBrush x:Key="AccentBrushHover" Color="#355FAD"/>
+        <SolidColorBrush x:Key="SidebarBg" Color="#1F2B50"/>
+        <SolidColorBrush x:Key="SidebarItemHover" Color="#243B72"/>
+        <SolidColorBrush x:Key="SidebarItemSelected" Color="#2B4C94"/>
+        <SolidColorBrush x:Key="HeaderBrush" Color="White"/>
+        <SolidColorBrush x:Key="CardBrush" Color="White"/>
+        <SolidColorBrush x:Key="PlaceholderBrush" Color="#8A97A7"/>
+
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
+        <!-- Кнопки -->
+        <Style x:Key="PrimaryButton" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="Margin" Value="8,0,0,0"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border CornerRadius="8" Background="{TemplateBinding Background}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="12,4"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="{StaticResource AccentBrushHover}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.6"/>
+                                <Setter Property="Cursor" Value="Arrow"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Радио левого меню -->
+        <Style x:Key="NavRadioLeft" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Height" Value="44"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="6"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Border x:Name="AccentBar" Background="{StaticResource AccentBrush}" Visibility="Collapsed" CornerRadius="3,0,0,3"/>
+                            <Border x:Name="Bd" Grid.Column="1" Background="Transparent" CornerRadius="8" Margin="8,4,8,4">
+                                <Grid Margin="10,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="28"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{TemplateBinding Tag}" Grid.Column="0" VerticalAlignment="Center"
+                                           FontFamily="Segoe MDL2 Assets" FontSize="16" Opacity="0.9"/>
+                                    <ContentPresenter Grid.Column="1" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource SidebarItemHover}"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource SidebarItemSelected}"/>
+                                <Setter TargetName="AccentBar" Property="Visibility" Value="Visible"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Карточка с тенью -->
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource CardBrush}"/>
+            <Setter Property="Padding" Value="14"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Margin" Value="12"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect BlurRadius="12" ShadowDepth="2" Opacity="0.16"/>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- DataGrid базовый стиль -->
+        <Style TargetType="DataGrid">
+            <Setter Property="AlternatingRowBackground" Value="#F5F7FC"/>
+            <Setter Property="GridLinesVisibility" Value="None"/>
+            <Setter Property="HeadersVisibility" Value="All"/>
+            <Setter Property="RowBackground" Value="White"/>
+            <Setter Property="ColumnHeaderHeight" Value="38"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Margin" Value="0"/>
+        </Style>
+
+        <!-- Watermark -->
+        <Style x:Key="WatermarkedTextBox" TargetType="TextBox">
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="Padding" Value="10,4"/>
+            <Setter Property="Margin" Value="0,0,10,0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Grid>
+                            <ScrollViewer x:Name="PART_ContentHost"/>
+                            <TextBlock x:Name="Watermark"
+                                   Text="{TemplateBinding Tag}"
+                                   Foreground="{StaticResource PlaceholderBrush}"
+                                   Margin="10,0,0,0"
+                                   VerticalAlignment="Center"
+                                   IsHitTestVisible="False"
+                                   Visibility="Collapsed"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="Text" Value="">
+                                <Setter TargetName="Watermark" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.6"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Карточный ListView: контейнер и т.п. -->
+        <Style x:Key="CardListItemStyle" TargetType="ListViewItem">
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="8,6"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="VerticalContentAlignment" Value="Stretch"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+    </Window.Resources>
+
+    <!-- Макет с левым меню -->
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="260"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Левое меню -->
+        <Border Background="{StaticResource SidebarBg}">
+            <DockPanel LastChildFill="True">
+                <StackPanel DockPanel.Dock="Top" Margin="14,14,14,8">
+                    <TextBlock Text="ИСС • Страхование" Foreground="White" FontWeight="Bold" FontSize="16" />
+                    <TextBlock Text="Рабочее место сотрудника" Foreground="#BFD0FF" FontSize="12" Margin="0,4,0,0"/>
+                    <Separator Margin="0,12,0,6" Background="#2B3F7F" />
+                </StackPanel>
+
+                <StackPanel Margin="0,6,0,6">
+                    <RadioButton x:Name="RbClients" Content="Клиенты" GroupName="nav" IsChecked="True"
+                             Tag="&#xE716;" Style="{StaticResource NavRadioLeft}"/>
+                    <RadioButton x:Name="RbTariffs" Content="Тарифы" GroupName="nav"
+                             Tag="&#xE9D2;" Style="{StaticResource NavRadioLeft}"/>
+                </StackPanel>
+
+                <StackPanel DockPanel.Dock="Bottom" Margin="14" Opacity="0.8">
+                    <Separator Margin="0,0,0,8" Background="#2B3F7F" />
+                    <TextBlock Text="v1.0" Foreground="#A9B7E7" FontSize="12"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Правая часть -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="64"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Шапка -->
+            <Border Background="{StaticResource HeaderBrush}" Grid.Row="0">
+                <Grid Margin="16,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Text="{Binding RelativeSource={RelativeSource AncestorType=Window}, Path=Title}"
+                           VerticalAlignment="Center" FontSize="18" FontWeight="Bold" Foreground="#2E3A59"/>
+
+                    <Button Grid.Column="1" Content="Выйти" Style="{StaticResource PrimaryButton}" Click="Logout_Click"
+                        VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
+
+            <!-- Контент -->
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="8,8,12,12">
+
+                    <!-- ===== Клиенты ===== -->
+                    <Grid Visibility="{Binding IsChecked, ElementName=RbClients, Converter={StaticResource BoolToVis}}">
+                        <Border Style="{StaticResource Card}">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+
+                                <!-- Поиск -->
+                                <StackPanel Orientation="Horizontal" Grid.Row="0" Margin="0,0,0,12">
+                                    <TextBox x:Name="TbClientSearch"
+                                         Style="{StaticResource WatermarkedTextBox}"
+                                         Width="360" Tag="Поиск по ФИО, ИНН или телефону"/>
+                                    <Button Content="Найти" Style="{StaticResource PrimaryButton}" Click="SearchClients_Click"/>
+                                    <Button Content="Добавить клиента" Style="{StaticResource PrimaryButton}" Click="AddClient_Click"/>
+                                </StackPanel>
+
+                                <!-- Контент -->
+                                <Grid Grid.Row="1">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="2.2*"/>
+                                        <ColumnDefinition Width="2.8*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- Список клиентов -->
+                                    <Border Style="{StaticResource Card}" Grid.Column="0" Margin="0,0,8,0">
+                                        <DockPanel>
+                                            <TextBlock Text="Клиенты" FontWeight="Bold" DockPanel.Dock="Top" Margin="0,0,0,8"/>
+                                            <DataGrid x:Name="GridClients"
+          AutoGenerateColumns="False"
+          IsReadOnly="True"
+          SelectionMode="Single"
+          AlternatingRowBackground="#F4F6FA"
+          ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                                <DataGrid.Columns>
+                                                    <!-- ФИО одной колонкой -->
+                                                    <DataGridTextColumn Header="ФИО" Binding="{Binding Fio}" Width="95">
+                                                        <DataGridTextColumn.ElementStyle>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="TextWrapping" Value="Wrap"/>
+                                                                <Setter Property="Margin" Value="2,0,2,0"/>
+                                                            </Style>
+                                                        </DataGridTextColumn.ElementStyle>
+                                                    </DataGridTextColumn>
+
+                                                    <DataGridTextColumn Header="Дата рождения"
+                            Binding="{Binding DataRozhdenia, StringFormat={}{0:dd.MM.yyyy}}"
+                            Width="95"/>
+
+                                                    <DataGridTextColumn Header="Телефон" Binding="{Binding Phone}" Width="105">
+                                                        <DataGridTextColumn.ElementStyle>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="TextWrapping" Value="Wrap"/>
+                                                            </Style>
+                                                        </DataGridTextColumn.ElementStyle>
+                                                    </DataGridTextColumn>
+
+                                                    <DataGridTextColumn Header="ИНН" Binding="{Binding Inn}" Width="85"/>
+
+                                                    <DataGridTextColumn Header="Адрес" Binding="{Binding Address}" Width="2*">
+                                                        <DataGridTextColumn.ElementStyle>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="TextWrapping" Value="Wrap"/>
+                                                                <Setter Property="Margin" Value="2,0,2,0"/>
+                                                            </Style>
+                                                        </DataGridTextColumn.ElementStyle>
+                                                    </DataGridTextColumn>
+                                                </DataGrid.Columns>
+                                            </DataGrid>
+                                        </DockPanel>
+                                    </Border>
+
+                                    <!-- Карточка клиента + карточки договоров/случаев -->
+                                    <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                                        <!-- Карточка клиента -->
+                                        <Border Style="{StaticResource Card}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                </Grid.RowDefinitions>
+
+                                                <TextBlock Text="Карточка клиента" FontWeight="Bold" Grid.ColumnSpan="2"/>
+
+                                                <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,8,0,0">
+                                                    <TextBlock Text="{Binding ElementName=GridClients, Path=SelectedItem.Fio}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                                    <TextBlock Text="{Binding ElementName=GridClients, Path=SelectedItem.DataRozhdenia, StringFormat={}{0:dd.MM.yyyy}}" Opacity="0.8"/>
+                                                    <TextBlock Text="{Binding ElementName=GridClients, Path=SelectedItem.Inn}" Opacity="0.8"/>
+                                                    <TextBlock Text="{Binding ElementName=GridClients, Path=SelectedItem.Phone}" Opacity="0.8"/>
+                                                    <TextBlock Text="{Binding ElementName=GridClients, Path=SelectedItem.Address}" Opacity="0.8" TextWrapping="Wrap"/>
+                                                </StackPanel>
+
+                                                <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
+                                                    <Button Content="Добавить договор" Style="{StaticResource PrimaryButton}" Click="AddContractFromClient_Click"/>
+                                                    <Button Content="Добавить случай" Style="{StaticResource PrimaryButton}" Click="AddClaimFromClient_Click"/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+
+                                        <!-- Договоры (карточки) -->
+                                        <Border Style="{StaticResource Card}">
+                                            <StackPanel>
+                                                <TextBlock Text="Договоры клиента" FontWeight="Bold" Margin="0,0,0,8"/>
+                                                <ListView x:Name="GridClientContracts"
+                                                      ItemContainerStyle="{StaticResource CardListItemStyle}"
+                                                      ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                                    <ListView.ItemsPanel>
+                                                        <ItemsPanelTemplate>
+                                                            <VirtualizingStackPanel/>
+                                                        </ItemsPanelTemplate>
+                                                    </ListView.ItemsPanel>
+                                                    <ListView.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Border Background="White" CornerRadius="8" Padding="12" BorderBrush="#E5EAF1" BorderThickness="1">
+                                                                <Grid>
+                                                                    <Grid.RowDefinitions>
+                                                                        <RowDefinition Height="Auto"/>
+                                                                        <RowDefinition Height="Auto"/>
+                                                                        <RowDefinition Height="Auto"/>
+                                                                        <RowDefinition Height="Auto"/>
+                                                                    </Grid.RowDefinitions>
+                                                                    <!-- Верх: продукт + статус -->
+                                                                    <Grid Grid.Row="0" Margin="0,0,0,6">
+                                                                        <Grid.ColumnDefinitions>
+                                                                            <ColumnDefinition Width="*"/>
+                                                                            <ColumnDefinition Width="220"/>
+                                                                        </Grid.ColumnDefinitions>
+                                                                        <TextBlock Text="{Binding Product}" FontWeight="SemiBold" TextWrapping="Wrap" Grid.Column="0" Margin="0,0,8,0"/>
+                                                                        <ComboBox Grid.Column="1" Height="28"
+                                                                              ItemsSource="{Binding DataContext.ContractStatusesSource, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                              SelectedValue="{Binding StatusId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                              SelectedValuePath="Id" DisplayMemberPath="Name"/>
+                                                                    </Grid>
+                                                                    <!-- Период -->
+                                                                    <TextBlock Grid.Row="1" Text="{Binding Period}" Opacity="0.8" Margin="0,0,0,6"/>
+                                                                    <!-- Премия -->
+                                                                    <TextBlock Grid.Row="2" >
+                                                                    <Run Text="Премия: "/><Run Text="{Binding Premiya, StringFormat={}{0:N2}}"/><Run Text=" ₽"/>
+                                                                    </TextBlock>
+                                                                    <!-- Кнопки -->
+                                                                    <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="0,8,0,0">
+                                                                        <Button Content="Сохранить" Style="{StaticResource PrimaryButton}" Padding="10,4" Click="SaveContractRow_Click"/>
+                                                                        <Button Content="PDF" Style="{StaticResource PrimaryButton}" Background="#6B778C" Padding="10,4" Click="ExportContractPdf_Click"/>
+                                                                    </StackPanel>
+                                                                </Grid>
+                                                            </Border>
+                                                        </DataTemplate>
+                                                    </ListView.ItemTemplate>
+                                                </ListView>
+                                            </StackPanel>
+                                        </Border>
+
+                                        <!-- Случаи (карточки) -->
+                                        <Border Style="{StaticResource Card}">
+                                            <StackPanel>
+                                                <TextBlock Text="Страховые случаи клиента" FontWeight="Bold" Margin="0,0,0,8"/>
+                                                <ListView x:Name="GridClientClaims"
+                                                      ItemContainerStyle="{StaticResource CardListItemStyle}"
+                                                      ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                                    <ListView.ItemsPanel>
+                                                        <ItemsPanelTemplate>
+                                                            <VirtualizingStackPanel/>
+                                                        </ItemsPanelTemplate>
+                                                    </ListView.ItemsPanel>
+                                                    <ListView.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Border Background="White" CornerRadius="8" Padding="12" BorderBrush="#E5EAF1" BorderThickness="1">
+                                                                <Grid>
+                                                                    <Grid.RowDefinitions>
+                                                                        <RowDefinition Height="Auto"/>
+                                                                        <RowDefinition Height="Auto"/>
+                                                                        <RowDefinition Height="Auto"/>
+                                                                        <RowDefinition Height="Auto"/>
+                                                                    </Grid.RowDefinitions>
+                                                                    <!-- Верх: № и риск -->
+                                                                    <TextBlock Grid.Row="0" TextWrapping="Wrap">
+                                                                    <Run Text="№ "/><Run Text="{Binding Id}"/>
+                                                                    <Run Text=" — "/><Run Text="{Binding Risk}"/>
+                                                                    </TextBlock>
+                                                                    <!-- Дата -->
+                                                                    <TextBlock Grid.Row="1" Margin="0,2,0,0">
+                                                                    <Run Text="Дата: "/><Run Text="{Binding DateEvent, StringFormat={}{0:dd.MM.yyyy}}"/>
+                                                                    </TextBlock>
+                                                                    <!-- Суммы (редактируемая "Выплачено") -->
+                                                                    <Grid Grid.Row="2" Margin="0,2,0,0">
+                                                                        <Grid.ColumnDefinitions>
+                                                                            <ColumnDefinition Width="*"/>
+                                                                            <ColumnDefinition Width="*"/>
+                                                                        </Grid.ColumnDefinitions>
+
+                                                                        <!-- Заявлено (только просмотр) -->
+                                                                        <StackPanel Orientation="Horizontal" Grid.Column="0">
+                                                                            <TextBlock Text="Заявлено: " VerticalAlignment="Center"/>
+                                                                            <TextBlock Text="{Binding SummaZayavlennaya, StringFormat={}{0:N2}}" VerticalAlignment="Center"/>
+                                                                            <TextBlock Text=" ₽" VerticalAlignment="Center"/>
+                                                                        </StackPanel>
+
+                                                                        <!-- Выплачено (редактируемо) -->
+                                                                        <StackPanel Orientation="Horizontal" Grid.Column="1">
+                                                                            <TextBlock Text="Выплачено: " VerticalAlignment="Center"/>
+                                                                            <TextBox
+            Width="110" Height="28"
+            Text="{Binding SummaVyplachennaya, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+            VerticalContentAlignment="Center"
+            />
+                                                                            <TextBlock Text=" ₽" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                                                                        </StackPanel>
+                                                                    </Grid>
+                                                                    <!-- Статус + кнопки -->
+                                                                    <Grid Grid.Row="3" Margin="0,8,0,0">
+                                                                        <Grid.ColumnDefinitions>
+                                                                            <ColumnDefinition Width="220"/>
+                                                                            <ColumnDefinition Width="*"/>
+                                                                        </Grid.ColumnDefinitions>
+                                                                        <ComboBox Grid.Column="0" Height="28"
+                                                                              ItemsSource="{Binding DataContext.ClaimStatusesSource, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                              SelectedValue="{Binding StatusId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                              SelectedValuePath="Id" DisplayMemberPath="Name"/>
+                                                                        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
+                                                                            <Button Content="Сохранить" Style="{StaticResource PrimaryButton}" Padding="10,4" Click="SaveClaimRow_Click"/>
+                                                                            <Button Content="PDF" Style="{StaticResource PrimaryButton}" Background="#6B778C" Padding="10,4" Click="ExportClaimPdf_Click"/>
+                                                                        </StackPanel>
+                                                                    </Grid>
+                                                                </Grid>
+                                                            </Border>
+                                                        </DataTemplate>
+                                                    </ListView.ItemTemplate>
+                                                </ListView>
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+                                </Grid>
+                            </Grid>
+                        </Border>
+                    </Grid>
+
+                    <!-- ===== Тарифы (карточки) ===== -->
+                    <Grid x:Name="ViewTariffs"
+      Visibility="{Binding IsChecked, ElementName=RbTariffs, Converter={StaticResource BoolToVis}}">
+                        <Border Style="{StaticResource Card}">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <!-- toolbar -->
+                                    <RowDefinition Height="*"/>
+                                    <!-- cards -->
+                                    <RowDefinition Height="Auto"/>
+                                    <!-- chart -->
+                                </Grid.RowDefinitions>
+
+                                <!-- Поиск + пейджер -->
+                                <DockPanel Grid.Row="0">
+                                    <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                                        <TextBox x:Name="TbTariffSearch"
+                             Style="{StaticResource WatermarkedTextBox}"
+                             Width="360" Tag="Поиск по названию продукта"/>
+                                        <Button Content="Найти" Style="{StaticResource PrimaryButton}" Click="SearchTariffs_Click"/>
+                                        <Button Content="Сбросить" Style="{StaticResource PrimaryButton}" Click="ResetTariffs_Click"/>
+                                    </StackPanel>
+
+                                    <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
+                                        <Button x:Name="BtnTariffPrev" Content="←" Style="{StaticResource PrimaryButton}"
+                            Padding="10,4" Click="TariffPrev_Click" Margin="0,0,8,0"/>
+                                        <TextBlock x:Name="TxtTariffPageInfo" VerticalAlignment="Center" Margin="4,0"
+                               Opacity="0.8"/>
+                                        <Button x:Name="BtnTariffNext" Content="→" Style="{StaticResource PrimaryButton}"
+                            Padding="10,4" Click="TariffNext_Click" Margin="8,0,0,0"/>
+                                    </StackPanel>
+                                </DockPanel>
+
+                                <!-- Карточки тарифов (2 на страницу) -->
+                                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                                    <ListBox x:Name="LbTariffs"
+                         SelectionMode="Single"
+                         BorderThickness="0"
+                         Background="Transparent">
+                                        <ListBox.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <WrapPanel IsItemsHost="True"/>
+                                            </ItemsPanelTemplate>
+                                        </ListBox.ItemsPanel>
+
+                                        <ListBox.ItemContainerStyle>
+                                            <Style TargetType="ListBoxItem">
+                                                <Setter Property="Padding" Value="0"/>
+                                                <Setter Property="Margin" Value="8"/>
+                                                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                                <Setter Property="VerticalContentAlignment" Value="Stretch"/>
+                                                <Setter Property="Background" Value="Transparent"/>
+                                                <Setter Property="Template">
+                                                    <Setter.Value>
+                                                        <ControlTemplate TargetType="ListBoxItem">
+                                                            <Border x:Name="bd" CornerRadius="8" Background="White"
+                                                BorderBrush="#E5EAF1" BorderThickness="1">
+                                                                <ContentPresenter/>
+                                                            </Border>
+                                                            <ControlTemplate.Triggers>
+                                                                <Trigger Property="IsSelected" Value="True">
+                                                                    <Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                                                    <Setter TargetName="bd" Property="BorderThickness" Value="2"/>
+                                                                </Trigger>
+                                                            </ControlTemplate.Triggers>
+                                                        </ControlTemplate>
+                                                    </Setter.Value>
+                                                </Setter>
+                                            </Style>
+                                        </ListBox.ItemContainerStyle>
+
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <!-- Широкая карточка ~460px (две в ряд) -->
+                                                <Grid Width="460">
+                                                    <Grid.RowDefinitions>
+                                                        <RowDefinition Height="200"/>
+                                                        <RowDefinition Height="Auto"/>
+                                                    </Grid.RowDefinitions>
+
+                                                    <!-- Фото -->
+                                                    <Grid Grid.Row="0" ClipToBounds="True">
+                                                        <Image Source="{Binding Image}" Stretch="UniformToFill"/>
+                                                        <TextBlock Text="Нет фото" Foreground="#6B778C"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                                               FontSize="12" FontStyle="Italic">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding Image}" Value="{x:Null}">
+                                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding Image}" Value="">
+                                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                    </Grid>
+
+                                                    <!-- Текст + коэффициенты + кнопка -->
+                                                    <StackPanel Grid.Row="1" Margin="12">
+                                                        <TextBlock Text="{Binding Product}" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap"/>
+                                                        <TextBlock Text="{Binding Period}" Opacity="0.8" Margin="0,2,0,4"/>
+                                                        <TextBlock Text="{Binding BazovayaStavka, StringFormat={}{0:N4}}" Opacity="0.8" />
+
+                                                        <!-- Описание тарифа (если есть) -->
+                                                        <TextBlock Text="{Binding Opisanie}"
+           TextWrapping="Wrap"
+           Margin="0,6,0,0"
+           Opacity="0.9">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock">
+                                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding Opisanie}" Value="{x:Null}">
+                                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding Opisanie}" Value="">
+                                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                        
+
+                                                        <!-- Коэффициенты карточки -->
+                                                        <ItemsControl ItemsSource="{Binding Coeffs}" Margin="0,8,0,0">
+                                                            <ItemsControl.ItemTemplate>
+                                                                <DataTemplate>
+                                                                    <TextBlock Text="{Binding}" TextWrapping="Wrap" Opacity="0.9"/>
+                                                                </DataTemplate>
+                                                            </ItemsControl.ItemTemplate>
+                                                        </ItemsControl>
+
+                                                        <!-- Создать договор -->
+                                                        <Button Content="Создать договор" Style="{StaticResource PrimaryButton}"
+                                            Margin="0,12,0,0"
+                                            Click="AddContractFromTariff_Click"/>
+                                                    </StackPanel>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                </ScrollViewer>
+
+                                <!-- Диаграмма: количество договоров по тарифам -->
+                                <Border Grid.Row="2" Style="{StaticResource Card}">
+                                    <StackPanel>
+                                        <TextBlock Text="Статистика: договоры по продуктам" FontWeight="Bold" Margin="0,0,0,8"/>
+                                        <ItemsControl x:Name="IcTariffChart" ItemsSource="{Binding ProductStats}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <StackPanel Margin="0,4">
+                                                        <Grid>
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="*"/>
+                                                                <ColumnDefinition Width="60"/>
+                                                            </Grid.ColumnDefinitions>
+                                                            <TextBlock Grid.Column="0" Text="{Binding Product}" TextWrapping="Wrap"/>
+                                                            <TextBlock Grid.Column="1" Text="{Binding ContractsCount}" HorizontalAlignment="Right" />
+                                                        </Grid>
+                                                        <ProgressBar Minimum="0"
+                                     Maximum="{Binding DataContext.ProductStatsMax, RelativeSource={RelativeSource AncestorType=Window}}"
+                                     Value="{Binding ContractsCount}"
+                                     Height="8" Margin="0,4,0,0"/>
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                        </Border>
+                    </Grid>
+
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</Window>
